@@ -1,0 +1,21 @@
+# Build output
+build/
+cmake-build-*/
+*.o
+*.a
+*.so
+*.out
+sis
+
+# Environment (secrets) - only .env.example is committed
+.env
+
+# Logs
+*.log
+logs/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
