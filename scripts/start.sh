@@ -33,13 +33,45 @@ create_volume() {
     fi
 }
 
+start_database() {
+    if container_running "$DB_CONTAINER"; then
+        log "Database container $DB_CONTAINER is already running"
+    elif container_exists "$DB_CONTAINER"; then
+        docker start "$DB_CONTAINER" >/dev/null
+        log "Started existing container $DB_CONTAINER"
+    else
+        docker run -d \
+            --name "$DB_CONTAINER" \
+            --network "$NETWORK_NAME" \
+            -v "$VOLUME_NAME:/var/lib/postgresql" \
+            -e POSTGRES_USER="$POSTGRES_USER" \
+            -e POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
+            -e POSTGRES_DB="$POSTGRES_DB" \
+            postgres:latest >/dev/null
+        log "Created and started $DB_CONTAINER"
+    fi
+}
+
+wait_for_database() {
+    local tries=60
+    log "Waiting for PostgreSQL to be ready..."
+    for ((i = 1; i <= tries; i++)); do
+        if docker exec "$DB_CONTAINER" pg_isready -h localhost -U "$POSTGRES_USER" -d "$POSTGRES_DB" >/dev/null 2>&1; then
+            log "PostgreSQL is ready (after ${i}s)"
+            return 0
+        fi
+        sleep 1
+    done
+    die "PostgreSQL was not ready after ${tries}s"
+}
+
 main() {
     require_docker
     load_env
     create_network
     create_volume
-    log "TODO: start PostgreSQL container ${DB_CONTAINER}"
-    log "TODO: wait for database with pg_isready"
+    start_database
+    wait_for_database
     log "TODO: build image ${IMAGE}"
     log "TODO: run application container ${APP_CONTAINER}"
 }
