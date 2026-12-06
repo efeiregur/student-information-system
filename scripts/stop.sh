@@ -1,33 +1,38 @@
 #!/usr/bin/env bash
-# stop.sh - stops and removes the containers and the network
-# Week 1: skeleton only. Docker steps are filled in during Week 2.
+# stop.sh - stops and removes the containers and the network.
+# The volume is kept, so the data survives. Use reset.sh to delete it.
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-ENV_FILE="$PROJECT_ROOT/.env"
+# shellcheck source=scripts/common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-log() { echo "[stop] $*"; }
+trap 'log "stop.sh failed on line $LINENO"' ERR
 
-trap 'log "ERROR: stop.sh failed on line $LINENO"' ERR
-
-load_env() {
-    if [[ ! -f "$ENV_FILE" ]]; then
-        log "ERROR: .env not found. Run: cp .env.example .env"
-        exit 1
+remove_container() {
+    if container_exists "$1"; then
+        docker rm -f "$1" >/dev/null
+        log "Removed container $1"
+    else
+        log "Container $1 not found, skipping"
     fi
-    set -a
-    # shellcheck source=/dev/null
-    source "$ENV_FILE"
-    set +a
+}
+
+remove_network() {
+    if network_exists "$NETWORK_NAME"; then
+        docker network rm "$NETWORK_NAME" >/dev/null
+        log "Removed network $NETWORK_NAME"
+    else
+        log "Network $NETWORK_NAME not found, skipping"
+    fi
 }
 
 main() {
+    require_docker
     load_env
-    log "TODO: stop and remove ${APP_CONTAINER}"
-    log "TODO: stop and remove ${DB_CONTAINER}"
-    log "TODO: remove network ${NETWORK_NAME}"
-    log "Volume ${VOLUME_NAME} is kept (use reset.sh to delete data)"
+    remove_container "$APP_CONTAINER"
+    remove_container "$DB_CONTAINER"
+    remove_network
+    log "Volume $VOLUME_NAME is kept (use ./scripts/reset.sh to delete the data)"
 }
 
 main "$@"
