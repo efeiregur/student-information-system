@@ -65,6 +65,21 @@ wait_for_database() {
     die "PostgreSQL was not ready after ${tries}s"
 }
 
+build_image() {
+    log "Building image $IMAGE"
+    docker build -t "$IMAGE" "$PROJECT_ROOT"
+}
+
+run_app() {
+    log "Running app container $APP_CONTAINER"
+    docker run --rm \
+        --name "$APP_CONTAINER" \
+        --network "$NETWORK_NAME" \
+        --env-file "$ENV_FILE" \
+        -e DB_HOST="$DB_CONTAINER" \
+        "$IMAGE" list
+}
+
 main() {
     require_docker
     load_env
@@ -72,8 +87,9 @@ main() {
     create_volume
     start_database
     wait_for_database
-    log "TODO: build image ${IMAGE}"
-    log "TODO: run application container ${APP_CONTAINER}"
+    build_image
+    run_app
+    log "System is up. Run commands with ./sis <command>"
 }
 
 main "$@"

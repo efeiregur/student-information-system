@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# sis - runs one CLI command in a new app container on the SIS network.
+set -euo pipefail
+
+# shellcheck source=scripts/common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/scripts/common.sh"
+
+load_env
+container_running "$DB_CONTAINER" || die "Database is not running. Run ./scripts/start.sh first."
+
+exec docker run --rm \
+    --network "$NETWORK_NAME" \
+    --env-file "$ENV_FILE" \
+    -e DB_HOST="$DB_CONTAINER" \
+    "$IMAGE" "$@"
