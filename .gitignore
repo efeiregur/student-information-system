@@ -5,7 +5,6 @@ cmake-build-*/
 *.a
 *.so
 *.out
-sis
 
 # Environment (secrets) - only .env.example is committed
 .env
