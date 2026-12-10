@@ -65,6 +65,16 @@ wait_for_database() {
     die "PostgreSQL was not ready after ${tries}s"
 }
 
+apply_schema() {
+    local schema="$PROJECT_ROOT/sql/schema.sql"
+    [[ -f "$schema" ]] || die "Schema file not found: $schema"
+    log "Applying database schema"
+    docker exec -i "$DB_CONTAINER" \
+        psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+        < "$schema" >/dev/null
+    log "Schema is ready"
+}
+
 build_image() {
     log "Building image $IMAGE"
     docker build -t "$IMAGE" "$PROJECT_ROOT"
@@ -87,6 +97,7 @@ main() {
     create_volume
     start_database
     wait_for_database
+    apply_schema
     build_image
     run_app
     log "System is up. Run commands with ./sis <command>"
