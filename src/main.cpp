@@ -3,8 +3,43 @@
 
 #include <iomanip>
 #include <iostream>
+#include <map>
+#include <stdexcept>
 #include <string>
 #include <vector>
+
+// Collects --key value pairs that follow the command name.
+static std::map<std::string, std::string> parseOptions(int argc, char* argv[]) {
+    std::map<std::string, std::string> options;
+    for (int i = 2; i < argc; ++i) {
+        const std::string flag = argv[i];
+        if (flag.rfind("--", 0) != 0) {
+            throw std::runtime_error("Unexpected argument: " + flag);
+        }
+        if (i + 1 >= argc) {
+            throw std::runtime_error("Missing value for " + flag);
+        }
+        options[flag.substr(2)] = argv[++i];
+    }
+    return options;
+}
+
+static std::string require(const std::map<std::string, std::string>& options,
+                           const std::string& key) {
+    const auto found = options.find(key);
+    if (found == options.end() || found->second.empty()) {
+        throw std::runtime_error("Missing required option: --" + key);
+    }
+    return found->second;
+}
+
+static int parseId(const std::string& raw) {
+    try {
+        return std::stoi(raw);
+    } catch (const std::exception&) {
+        throw std::runtime_error("--id must be a number, got: " + raw);
+    }
+}
 
 static void printUsage() {
     std::cout << "Usage: sis <command> [options]\n"
@@ -44,6 +79,20 @@ static int listCommand() {
     return 0;
 }
 
+static int addCommand(const std::map<std::string, std::string>& options) {
+    Student student;
+    student.id = parseId(require(options, "id"));
+    student.name = require(options, "name");
+    student.surname = require(options, "surname");
+    student.department = require(options, "dept");
+    student.email = require(options, "email");
+
+    Database db;
+    db.addStudent(student);
+    std::cout << "Added student " << student.id << ".\n";
+    return 0;
+}
+
 int main(int argc, char* argv[]) {
     if (argc < 2) {
         printUsage();
@@ -55,6 +104,9 @@ int main(int argc, char* argv[]) {
     try {
         if (command == "list") {
             return listCommand();
+        }
+        if (command == "add") {
+            return addCommand(parseOptions(argc, argv));
         }
         std::cerr << "Command '" << command << "' is not implemented yet.\n";
         return 1;

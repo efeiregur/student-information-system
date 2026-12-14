@@ -57,3 +57,18 @@ std::vector<Student> Database::listStudents() {
     }
     return students;
 }
+
+void Database::addStudent(const Student& student) {
+    try {
+        pqxx::work tx{conn_};
+        tx.exec_params(
+            "INSERT INTO students (id, name, surname, department, email) "
+            "VALUES ($1, $2, $3, $4, $5)",
+            student.id, student.name, student.surname, student.department,
+            student.email);
+        tx.commit();
+    } catch (const pqxx::unique_violation&) {
+        throw std::runtime_error(
+            "A student with this id or email already exists.");
+    }
+}

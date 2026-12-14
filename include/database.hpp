@@ -20,6 +20,7 @@ public:
     Database();
 
     std::vector<Student> listStudents();
+    void addStudent(const Student& student);
 
 private:
     static std::string connectionString();
