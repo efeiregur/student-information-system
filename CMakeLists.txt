@@ -8,5 +8,5 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(PQXX REQUIRED IMPORTED_TARGET libpqxx)
 
 include_directories(include)
-add_executable(sis src/main.cpp)
+add_executable(sis src/main.cpp src/database.cpp)
 target_link_libraries(sis PRIVATE PkgConfig::PQXX)
