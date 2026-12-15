@@ -2,6 +2,7 @@
 #define SIS_DATABASE_HPP
 
 #include <pqxx/pqxx>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -21,6 +22,12 @@ public:
 
     std::vector<Student> listStudents();
     void addStudent(const Student& student);
+    bool updateStudent(int id,
+                       const std::optional<std::string>& name,
+                       const std::optional<std::string>& surname,
+                       const std::optional<std::string>& department,
+                       const std::optional<std::string>& email);
+    bool deleteStudent(int id);
 
 private:
     static std::string connectionString();

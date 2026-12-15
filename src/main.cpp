@@ -4,6 +4,7 @@
 #include <iomanip>
 #include <iostream>
 #include <map>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -29,6 +30,19 @@ static std::string require(const std::map<std::string, std::string>& options,
     const auto found = options.find(key);
     if (found == options.end() || found->second.empty()) {
         throw std::runtime_error("Missing required option: --" + key);
+    }
+    return found->second;
+}
+
+// Returns the value when the flag was given, nothing when it was not.
+static std::optional<std::string> optional(
+    const std::map<std::string, std::string>& options, const std::string& key) {
+    const auto found = options.find(key);
+    if (found == options.end()) {
+        return std::nullopt;
+    }
+    if (found->second.empty()) {
+        throw std::runtime_error("--" + key + " cannot be empty");
     }
     return found->second;
 }
@@ -93,6 +107,40 @@ static int addCommand(const std::map<std::string, std::string>& options) {
     return 0;
 }
 
+static int updateCommand(const std::map<std::string, std::string>& options) {
+    const int id = parseId(require(options, "id"));
+    const auto name = optional(options, "name");
+    const auto surname = optional(options, "surname");
+    const auto department = optional(options, "dept");
+    const auto email = optional(options, "email");
+
+    if (!name && !surname && !department && !email) {
+        throw std::runtime_error(
+            "Nothing to update. Give at least one of --name, --surname, "
+            "--dept, --email.");
+    }
+
+    Database db;
+    if (!db.updateStudent(id, name, surname, department, email)) {
+        std::cerr << "No student with id " << id << ".\n";
+        return 1;
+    }
+    std::cout << "Updated student " << id << ".\n";
+    return 0;
+}
+
+static int deleteCommand(const std::map<std::string, std::string>& options) {
+    const int id = parseId(require(options, "id"));
+
+    Database db;
+    if (!db.deleteStudent(id)) {
+        std::cerr << "No student with id " << id << ".\n";
+        return 1;
+    }
+    std::cout << "Deleted student " << id << ".\n";
+    return 0;
+}
+
 int main(int argc, char* argv[]) {
     if (argc < 2) {
         printUsage();
@@ -108,7 +156,14 @@ int main(int argc, char* argv[]) {
         if (command == "add") {
             return addCommand(parseOptions(argc, argv));
         }
-        std::cerr << "Command '" << command << "' is not implemented yet.\n";
+        if (command == "update") {
+            return updateCommand(parseOptions(argc, argv));
+        }
+        if (command == "delete") {
+            return deleteCommand(parseOptions(argc, argv));
+        }
+        std::cerr << "Unknown command: " << command << "\n\n";
+        printUsage();
         return 1;
     } catch (const std::exception& error) {
         std::cerr << "Error: " << error.what() << '\n';
