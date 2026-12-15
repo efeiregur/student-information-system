@@ -12,7 +12,11 @@ include_directories(include)
 add_executable(sis src/main.cpp src/database.cpp src/validation.cpp src/logger.cpp)
 target_link_libraries(sis PRIVATE PkgConfig::PQXX)
 
-# Unit tests (validation + logger, no database needed)
-enable_testing()
-add_executable(sis_tests tests/test_main.cpp src/validation.cpp src/logger.cpp)
-add_test(NAME unit_tests COMMAND sis_tests)
+# Unit tests (validation + logger, no database needed).
+# Only built when the tests are present, so the Docker image,
+# which does not copy tests/, still builds.
+if(EXISTS "${CMAKE_SOURCE_DIR}/tests/test_main.cpp")
+    enable_testing()
+    add_executable(sis_tests tests/test_main.cpp src/validation.cpp src/logger.cpp)
+    add_test(NAME unit_tests COMMAND sis_tests)
+endif()
