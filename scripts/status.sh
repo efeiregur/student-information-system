@@ -5,6 +5,8 @@ set -euo pipefail
 # shellcheck source=scripts/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
+trap 'log "status.sh failed on line $LINENO"' ERR
+
 container_state() {
     local state
     state="$(docker container inspect -f '{{.State.Status}}' "$1" 2>/dev/null)" || state="not created"
