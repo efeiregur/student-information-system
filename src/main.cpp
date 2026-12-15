@@ -1,5 +1,6 @@
 // Student Information System - entry point
 #include "database.hpp"
+#include "logger.hpp"
 #include "validation.hpp"
 
 #include <iomanip>
@@ -162,7 +163,14 @@ int main(int argc, char* argv[]) {
 
     const std::string command = argv[1];
 
+    std::string argline = command;
+    for (int i = 2; i < argc; ++i) {
+        argline += ' ';
+        argline += argv[i];
+    }
+
     try {
+        logger::info("command: " + argline);
         if (command == "list") {
             return listCommand();
         }
@@ -179,6 +187,7 @@ int main(int argc, char* argv[]) {
         printUsage();
         return 1;
     } catch (const std::exception& error) {
+        logger::error(argline + " -> " + error.what());
         std::cerr << "Error: " << error.what() << '\n';
         return 1;
     }

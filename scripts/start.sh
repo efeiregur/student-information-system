@@ -87,6 +87,8 @@ run_app() {
         --network "$NETWORK_NAME" \
         --env-file "$ENV_FILE" \
         -e DB_HOST="$DB_CONTAINER" \
+        -e SIS_LOG_FILE=/app/logs/sis.log \
+        -v "$PROJECT_ROOT/logs:/app/logs" \
         "$IMAGE" list
 }
 
