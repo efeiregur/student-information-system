@@ -8,5 +8,11 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(PQXX REQUIRED IMPORTED_TARGET libpqxx)
 
 include_directories(include)
+
 add_executable(sis src/main.cpp src/database.cpp src/validation.cpp src/logger.cpp)
 target_link_libraries(sis PRIVATE PkgConfig::PQXX)
+
+# Unit tests (validation + logger, no database needed)
+enable_testing()
+add_executable(sis_tests tests/test_main.cpp src/validation.cpp src/logger.cpp)
+add_test(NAME unit_tests COMMAND sis_tests)
