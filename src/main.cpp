@@ -1,5 +1,6 @@
 // Student Information System - entry point
 #include "database.hpp"
+#include "validation.hpp"
 
 #include <iomanip>
 #include <iostream>
@@ -101,6 +102,12 @@ static int addCommand(const std::map<std::string, std::string>& options) {
     student.department = require(options, "dept");
     student.email = require(options, "email");
 
+    validation::checkId(student.id);
+    validation::checkName("name", student.name);
+    validation::checkName("surname", student.surname);
+    validation::checkDepartment(student.department);
+    validation::checkEmail(student.email);
+
     Database db;
     db.addStudent(student);
     std::cout << "Added student " << student.id << ".\n";
@@ -119,6 +126,12 @@ static int updateCommand(const std::map<std::string, std::string>& options) {
             "Nothing to update. Give at least one of --name, --surname, "
             "--dept, --email.");
     }
+
+    validation::checkId(id);
+    if (name) validation::checkName("name", *name);
+    if (surname) validation::checkName("surname", *surname);
+    if (department) validation::checkDepartment(*department);
+    if (email) validation::checkEmail(*email);
 
     Database db;
     if (!db.updateStudent(id, name, surname, department, email)) {
