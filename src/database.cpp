@@ -72,3 +72,33 @@ void Database::addStudent(const Student& student) {
             "A student with this id or email already exists.");
     }
 }
+
+bool Database::updateStudent(int id,
+                             const std::optional<std::string>& name,
+                             const std::optional<std::string>& surname,
+                             const std::optional<std::string>& department,
+                             const std::optional<std::string>& email) {
+    try {
+        pqxx::work tx{conn_};
+        const pqxx::result result = tx.exec_params(
+            "UPDATE students SET "
+            "name = COALESCE($2::varchar, name), "
+            "surname = COALESCE($3::varchar, surname), "
+            "department = COALESCE($4::varchar, department), "
+            "email = COALESCE($5::varchar, email) "
+            "WHERE id = $1",
+            id, name, surname, department, email);
+        tx.commit();
+        return result.affected_rows() > 0;
+    } catch (const pqxx::unique_violation&) {
+        throw std::runtime_error("Another student already uses this email.");
+    }
+}
+
+bool Database::deleteStudent(int id) {
+    pqxx::work tx{conn_};
+    const pqxx::result result =
+        tx.exec_params("DELETE FROM students WHERE id = $1", id);
+    tx.commit();
+    return result.affected_rows() > 0;
+}
