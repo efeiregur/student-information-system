@@ -76,10 +76,19 @@ CLI (see MANUAL.md):
 
 ## Run the tests
 
-The unit tests build and run without a database:
+The unit tests build and run without a database. The host needs g++, CMake and
+libpqxx for this (`sudo apt-get install g++ cmake pkg-config libpqxx-dev`):
 
 ```bash
 cmake -S . -B build
 cmake --build build
-ctest --test-dir build --output-on-failure
+./build/sis_tests
+```
+
+The integration tests run the real CLI against the database, so start the
+system first:
+
+```bash
+./scripts/start.sh
+./tests/integration_test.sh
 ```

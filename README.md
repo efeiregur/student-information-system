@@ -28,7 +28,7 @@ Both containers are on the private bridge network `sis-network`.
 .
 ├── src/            C++ source files
 ├── include/        C++ header files
-├── tests/          Unit tests
+├── tests/          Unit and integration tests
 ├── sql/            Database schema
 ├── scripts/        start.sh, stop.sh, reset.sh, status.sh, push.sh
 ├── .github/workflows/  CI pipeline
@@ -66,10 +66,27 @@ See MANUAL.md for every command and INSTALL.md for a full setup guide.
 The application image is public:
 
 - Repository: https://hub.docker.com/r/efeiregur0/sis-project-app
+- Tags: `latest`, `v1.0`
 
 ```bash
-docker pull efeiregur0/sis-project-app:latest
+docker pull efeiregur0/sis-project-app:v1.0
 ```
+
+## Tests
+- **Unit tests** (15 checks, no database needed): validation and logger
+- **Integration tests** (9 checks, real database): add, list, update, delete and the error cases
+
+```bash
+# unit tests
+cmake -S . -B build && cmake --build build
+./build/sis_tests
+
+# integration tests (the system must be running)
+./scripts/start.sh
+./tests/integration_test.sh
+```
+
+CI runs the unit tests on every push and pull request.
 
 ## Documentation
 - [INSTALL.md](INSTALL.md) - full setup from scratch
