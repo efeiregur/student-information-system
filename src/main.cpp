@@ -50,11 +50,19 @@ static std::optional<std::string> optional(
 }
 
 static int parseId(const std::string& raw) {
+    std::size_t used = 0;
+    int id = 0;
     try {
-        return std::stoi(raw);
+        id = std::stoi(raw, &used);
     } catch (const std::exception&) {
+        used = 0;
+    }
+    // stoi stops at the first non-digit, so "1001abc" would become 1001.
+    // Reject the value unless the whole string was a number.
+    if (used == 0 || used != raw.size()) {
         throw std::runtime_error("--id must be a number, got: " + raw);
     }
+    return id;
 }
 
 static void printUsage() {
@@ -145,6 +153,7 @@ static int updateCommand(const std::map<std::string, std::string>& options) {
 
 static int deleteCommand(const std::map<std::string, std::string>& options) {
     const int id = parseId(require(options, "id"));
+    validation::checkId(id);
 
     Database db;
     if (!db.deleteStudent(id)) {

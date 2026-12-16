@@ -5,6 +5,12 @@
 
 namespace validation {
 
+namespace {
+bool isBlank(const std::string& value) {
+    return value.find_first_not_of(" \t") == std::string::npos;
+}
+}  // namespace
+
 void checkId(int id) {
     if (id <= 0) {
         throw std::runtime_error("--id must be a positive number.");
@@ -12,12 +18,18 @@ void checkId(int id) {
 }
 
 void checkName(const std::string& field, const std::string& value) {
+    if (isBlank(value)) {
+        throw std::runtime_error(field + " must not be empty.");
+    }
     if (value.size() > 50) {
         throw std::runtime_error(field + " must be at most 50 characters.");
     }
 }
 
 void checkDepartment(const std::string& value) {
+    if (isBlank(value)) {
+        throw std::runtime_error("department must not be empty.");
+    }
     if (value.size() > 50) {
         throw std::runtime_error("department must be at most 50 characters.");
     }
