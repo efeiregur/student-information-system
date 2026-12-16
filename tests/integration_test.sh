@@ -10,6 +10,14 @@ ID=990001
 passed=0
 total=0
 
+# Stop if a real student already uses the test id, so the test never
+# deletes someone else's record.
+existing="$("$SIS" list)"
+if grep -qw "$ID" <<< "$existing"; then
+    echo "A student with id $ID already exists. Change ID in this script first." >&2
+    exit 1
+fi
+
 # Remove the test student, so a failed run leaves no data behind.
 cleanup() {
     "$SIS" delete --id "$ID" >/dev/null 2>&1 || true
@@ -33,8 +41,6 @@ check() {
     fi
 }
 
-cleanup
-
 check "add a student" "Added student $ID." \
     "$SIS" add --id "$ID" --name Test --surname User --dept CSE --email "it$ID@school.edu"
 check "list shows the new student" "it$ID@school.edu" \
@@ -47,6 +53,8 @@ check "update changes the email" "Updated student $ID." \
     "$SIS" update --id "$ID" --email "new$ID@school.edu"
 check "list shows the updated email" "new$ID@school.edu" \
     "$SIS" list
+check "id with trailing letters is rejected" "--id must be a number" \
+    "$SIS" delete --id "${ID}abc"
 check "update of a missing id is reported" "No student with id 990099" \
     "$SIS" update --id 990099 --dept EEE
 check "delete the student" "Deleted student $ID." \

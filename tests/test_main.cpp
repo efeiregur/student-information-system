@@ -53,6 +53,8 @@ void checkTests() {
     expect(throws([] { validation::checkName("name", std::string(51, 'x')); }),
            "name over 50 rejected");
     expect(!throws([] { validation::checkName("name", "Ali"); }), "short name accepted");
+    expect(throws([] { validation::checkName("name", "   "); }), "blank name rejected");
+    expect(throws([] { validation::checkDepartment(""); }), "empty department rejected");
 }
 
 void loggerTests() {
