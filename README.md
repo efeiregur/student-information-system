@@ -73,8 +73,8 @@ docker pull efeiregur0/sis-project-app:v1.0
 ```
 
 ## Tests
-- **Unit tests** (15 checks, no database needed): validation and logger
-- **Integration tests** (9 checks, real database): add, list, update, delete and the error cases
+- **Unit tests** (17 checks, no database needed): validation and logger
+- **Integration tests** (10 checks, real database): add, list, update, delete and the error cases
 
 ```bash
 # unit tests

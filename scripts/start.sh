@@ -7,10 +7,23 @@ set -euo pipefail
 # shellcheck source=scripts/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
+# Remember what this run created, so a failed run can undo only its own work.
+created_network=false
+created_db=false
+
 on_exit() {
     local code=$?
     if [[ $code -ne 0 ]]; then
-        log "start.sh failed (exit code $code). Check with ./scripts/status.sh"
+        log "start.sh failed (exit code $code), cleaning up"
+        if [[ "$created_db" == true ]]; then
+            docker rm -f "$DB_CONTAINER" >/dev/null 2>&1 || true
+            log "Removed container $DB_CONTAINER"
+        fi
+        if [[ "$created_network" == true ]]; then
+            docker network rm "$NETWORK_NAME" >/dev/null 2>&1 || true
+            log "Removed network $NETWORK_NAME"
+        fi
+        log "Volume and existing resources were kept. Check with ./scripts/status.sh"
     fi
 }
 trap on_exit EXIT
@@ -20,6 +33,7 @@ create_network() {
         log "Network $NETWORK_NAME already exists"
     else
         docker network create --driver bridge "$NETWORK_NAME" >/dev/null
+        created_network=true
         log "Created network $NETWORK_NAME"
     fi
 }
@@ -48,6 +62,7 @@ start_database() {
             -e POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
             -e POSTGRES_DB="$POSTGRES_DB" \
             postgres:latest >/dev/null
+        created_db=true
         log "Created and started $DB_CONTAINER"
     fi
 }
